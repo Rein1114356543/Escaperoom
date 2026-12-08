@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De Geheime Escape Room</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #10101c;
+  color: white;
+  text-align: center;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  background: #202034;
+  border: 1px solid #554b82;
+  border-radius: 20px;
+  padding: 35px 25px;
+  max-width: 550px;
+  width: 100%;
+  box-shadow: 0 0 30px #493b8060;
+}
+
+h1 { color: #c4a6ff; }
+h2 { color: #d6c5ff; }
+
+button {
+  background: #8056c9;
+  color: white;
+  border: none;
+  padding: 13px 22px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 16px;
+  margin: 8px;
+}
+
+button:hover { background: #a17be8; }
+
+input {
+  padding: 13px;
+  border-radius: 8px;
+  border: 2px solid #8063b7;
+  width: 85%;
+  max-width: 300px;
+  font-size: 16px;
+  margin: 12px;
+  text-align: center;
+}
+
+#game { display: none; }
+#feedback { min-height: 28px; font-weight: bold; }
+.small { color: #aaa5bd; font-size: 14px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div id="start">
+  <h1>🔐 DE GEHEIME ESCAPE ROOM</h1>
+  <p>Je zit opgesloten in een mysterieus gebouw...</p>
+  <p>Los 5 raadsels op om te ontsnappen.</p>
+  <p>Heb jij genoeg slimheid om de uitgang te vinden?</p>
+  <button onclick="startGame()">START HET SPEL</button>
+</div>
+
+<div id="game">
+  <p id="progress" class="small"></p>
+  <h2 id="room"></h2>
+  <p id="story"></p>
+  <h3 id="question"></h3>
+  <input id="answer" placeholder="Typ je antwoord..." autocomplete="off">
+  <br>
+  <button onclick="checkAnswer()">Controleer antwoord</button>
+  <p id="feedback"></p>
+  <button id="next" onclick="nextRoom()" style="display:none">
+    Volgende kamer →
+  </button>
+</div>
+
+<div id="end" style="display:none">
+  <h1>🎉 JE BENT ONTSNAPT!</h1>
+  <p>Je hebt alle vijf kamers overleefd.</p>
+  <p>Gefeliciteerd, jij hebt het mysterie opgelost!</p>
+  <button onclick="location.reload()">Opnieuw spelen</button>
+</div>
+
+</div>
+
+<script>
+const rooms = [
+ {
+  name: "Kamer 1: De eerste deur 🚪",
+  story: "Je staat voor een gesloten deur. Er staat een raadsel op de muur.",
+  question: "Wat heeft vier poten, maar kan niet lopen?",
+  answer: ["tafel", "een tafel"]
+ },
+ {
+  name: "Kamer 2: De donkere bibliotheek 📚",
+  story: "Je vindt een oud boek met een vreemde vraag.",
+  question: "Wat wordt natter terwijl het droogt?",
+  answer: ["handdoek", "een handdoek"]
+ },
+ {
+  name: "Kamer 3: De geheime code 🔢",
+  story: "Op een briefje staat: 2, 4, 6, 8, ... Welk getal komt hierna?",
+  question: "Welk getal hoort op de puntjes?",
+  answer: ["10", "tien"]
+ },
+ {
+  name: "Kamer 4: Het raadsel van de tijd ⏰",
+  story: "Een mysterieuze stem stelt je een vraag.",
+  question: "Hoeveel maanden hebben 28 dagen?",
+  answer: ["12", "twaalf"]
+ },
+ {
+  name: "Kamer 5: De laatste deur 🗝️",
+  story: "Je bent bijna vrij. Dit is je laatste opdracht!",
+  question: "Wat heeft een hals maar geen hoofd?",
+  answer: ["fles", "een fles"]
+ }
+];
+
+let current = 0;
+
+function startGame() {
+ document.getElementById("start").style.display = "none";
+ document.getElementById("game").style.display = "block";
+ showRoom();
+}
+
+function showRoom() {
+ const r = rooms[current];
+ document.getElementById("progress").textContent =
+   "Kamer " + (current+1) + " van 5";
+ document.getElementById("room").textContent = r.name;
+ document.getElementById("story").textContent = r.story;
+ document.getElementById("question").textContent = r.question;
+ document.getElementById("answer").value = "";
+ document.getElementById("feedback").textContent = "";
+ document.getElementById("next").style.display = "none";
+ document.getElementById("answer").disabled = false;
+ document.getElementById("answer").focus();
+}
+
+function checkAnswer() {
+ const answer = document.getElementById("answer")
+   .value.trim().toLowerCase();
+ const feedback = document.getElementById("feedback");
+
+ if (rooms[current].answer.includes(answer)) {
+   feedback.textContent = "✅ Goed gedaan! De deur gaat open!";
+   feedback.style.color = "#7df5a2";
+   document.getElementById("next").style.display = "inline-block";
+   document.getElementById("answer").disabled = true;
+ } else {
+   feedback.textContent = "❌ Helaas! Dat is niet goed. Probeer opnieuw!";
+   feedback.style.color = "#ff8585";
+ }
+}
+
+function nextRoom() {
+ current++;
+
+ if (current >= rooms.length) {
+   document.getElementById("game").style.display = "none";
+   document.getElementById("end").style.display = "block";
+ } else {
+   showRoom();
+ }
+}
+
+document.getElementById("answer").addEventListener("keydown", function(e) {
+ if (e.key === "Enter") checkAnswer();
+});
+</script>
+
+</body>
+</html>
